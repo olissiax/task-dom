@@ -5,6 +5,16 @@
   Считаем, что всегда передается тег, допускающий вставку текста в качестве своего содержимого (P, DIV, I и пр.).
 */
 export function appendToBody(tag, content, count) {
+    for (let i = 0; i < count; i++) {
+        // Создаем новый элемент
+        const element = document.createElement(tag);
+
+        // Устанавливаем содержимое
+        element.textContent = content;
+
+        // Вставляем в body
+        document.body.appendChild(element);
+    }
 }
 
 /*
@@ -15,6 +25,33 @@ export function appendToBody(tag, content, count) {
   Сформированное дерево верните в качестве результата работы функции.
 */
 export function generateTree(childrenCount, level) {
+    function createNode(currentLevel) {
+        // Базовый случай: если достигли максимальной глубины, возвращаем null
+        if (currentLevel > level) {
+            return null;
+        }
+
+        // Создаем элемент div
+        const node = document.createElement('div');
+
+        // Добавляем класс с текущим уровнем
+        node.className = `item_${currentLevel}`;
+
+        // Если есть следующий уровень, создаем дочерние элементы
+        if (currentLevel < level) {
+            for (let i = 0; i < childrenCount; i++) {
+                const child = createNode(currentLevel + 1);
+                if (child) {
+                    node.appendChild(child);
+                }
+            }
+        }
+
+        return node;
+    }
+
+    // Начинаем с уровня 1
+    return createNode(1);
 }
 
 /*
@@ -26,4 +63,30 @@ export function generateTree(childrenCount, level) {
   Сформированное дерево верните в качестве результата работы функции.
 */
 export function replaceNodes() {
+    // Создаем дерево с параметрами: 2 дочерних элемента, 3 уровня
+    const tree = generateTree(2, 3);
+
+    // Находим все элементы второго уровня
+    const level2Elements = tree.querySelectorAll('.item_2');
+
+    // Заменяем каждый DIV с классом item_2 на SECTION
+    level2Elements.forEach((divElement) => {
+        // Создаем новый элемент SECTION
+        const sectionElement = document.createElement('section');
+
+        // Копируем все атрибуты и классы
+        sectionElement.className = divElement.className;
+
+        // Перемещаем всех детей из DIV в SECTION
+        while (divElement.firstChild) {
+            sectionElement.appendChild(divElement.firstChild);
+        }
+
+        // Заменяем DIV на SECTION в родительском элементе
+        if (divElement.parentNode) {
+            divElement.parentNode.replaceChild(sectionElement, divElement);
+        }
+    });
+
+    return tree;
 }
